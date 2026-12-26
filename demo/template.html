@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; connect-src https://mainnet1.neo.coz.io https://testnet1.neo.coz.io; base-uri 'none'; form-action 'none'">
+  <title>Neo N3 · RPC endpoint settings</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #142a39; background: #f5f8fc; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif }
+    main { max-width: 1010px; padding: 48px 45px; margin: auto }
+    header, .toolbar, .brand, .compare { display: flex; align-items: center }
+    header { justify-content: space-between; gap: 18px; margin-bottom: 36px }
+    .brand { gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.3px }
+    .brand svg { color: #2457ce }
+    .badge { color: #415771; font-size: 12px; font-weight: 600; padding: 5px 10px; border: 1px solid #d5e0eb; border-radius: 20px }
+    h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 650; letter-spacing: -.045em; line-height: 1.12; margin: 0 0 12px }
+    .intro { font-size: 17px; margin: 0; max-width: 680px; color: #4a6179 }
+    .toolbar { justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 34px 0 15px }
+    .toolbar h2 { font-size: 17px; letter-spacing: -.02em; margin: 0 }
+    .compare { font-size: 14px; gap: 10px; color: #455c73 }
+    .compare select { color: #142a39; font: inherit; background: white; border: 1px solid #c9d6e5; border-radius: 8px; padding: 7px 10px; cursor: pointer }
+    .compare select:focus-visible { outline: 3px solid #4779ec; outline-offset: 3px }
+    .rows { display: grid; gap: 13px; grid-template-columns: minmax(0, 1fr) }
+    .note { padding: 16px 20px; margin: 20px 0; background: #e8efff; border-left: 3px solid #3362dc; border-radius: 0 8px 8px 0; color: #253f77; font-size: 15px }
+    .note strong { color: #153675 }
+    footer { display: flex; justify-content: space-between; gap: 15px; margin-top: 21px; color: #55687e; font-size: 13px }
+    footer p { margin: 0; max-width: 640px }
+    footer code { color: #163d94 }
+    footer span { white-space: nowrap }
+    @media (max-width: 720px) {
+      main { padding: 24px 16px }
+      header { margin-bottom: 26px; gap: 8px }
+      .brand { font-size: 14px }
+      .badge { padding: 4px 7px; font-size: 11px }
+      .toolbar { margin-top: 25px }
+      .intro { font-size: 16px }
+      .note { padding: 12px 14px; font-size: 14px }
+      footer { flex-direction: column }
+    }
+    @@PANEL@@
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <rect x="1" y="1" width="28" height="28" rx="8" fill="currentColor"/>
+          <path d="M6 17h4l3-9 4 14 3-9 1 4h3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Neo N3 tools
+      </div>
+      <span class="badge">Read only · No wallet</span>
+    </header>
+    <h1>RPC endpoint settings</h1>
+    <p class="intro">Check the network and session support before connecting your client. Expand a node to see the limits it reports.</p>
+    <div class="toolbar">
+      <h2>Public COZ nodes</h2>
+      <label class="compare">Expected network
+        <select id="expected">
+          <option value="">As listed</option>
+          <option value="860833102">MainNet</option>
+          <option value="894710606">TestNet</option>
+        </select>
+      </label>
+    </div>
+    <div class="rows"><div id="main"></div><div id="test"></div></div>
+    <aside class="note"><strong>Why check both settings?</strong> In the two recordings, both nodes report a limit of 100 iterator results per call. Only the MainNet node reports sessions enabled.</aside>
+    <footer>
+      <p>Opens offline. <b>Read live</b> sends one <code>getversion</code> call to that node. Your browser shares its network address. A node’s own report cannot verify its identity or uptime.</p>
+      <span>Independent · No Boss Lab</span>
+    </footer>
+    <noscript>Enable JavaScript to view the bundled recordings.</noscript>
+  </main>
+  <script type="module">@@SCRIPT@@</script>
+</body>
+</html>

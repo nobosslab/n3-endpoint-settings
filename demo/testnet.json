@@ -1,0 +1,57 @@
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": {
+    "tcpport": 20333,
+    "useragent": "/NEO-GO:0.124.0/",
+    "protocol": {
+      "addressversion": 53,
+      "network": 894710606,
+      "msperblock": 3000,
+      "maxtraceableblocks": 2102400,
+      "maxvaliduntilblockincrement": 5760,
+      "maxtransactionsperblock": 5000,
+      "memorypoolmaxtransactions": 50000,
+      "validatorscount": 7,
+      "initialgasdistribution": 5200000000000000,
+      "hardforks": [
+        {
+          "name": "Aspidochelone",
+          "blockheight": 210000
+        },
+        {
+          "name": "Basilisk",
+          "blockheight": 2680000
+        },
+        {
+          "name": "Cockatrice",
+          "blockheight": 3967000
+        },
+        {
+          "name": "Domovoi",
+          "blockheight": 4144000
+        },
+        {
+          "name": "Echidna",
+          "blockheight": 5870000
+        },
+        {
+          "name": "Faun",
+          "blockheight": 12960000
+        },
+        {
+          "name": "Gorgon",
+          "blockheight": 17960000
+        },
+        {
+          "name": "Huyao",
+          "blockheight": 21560000
+        }
+      ]
+    },
+    "rpc": {
+      "maxiteratorresultitems": 100,
+      "sessionenabled": false
+    }
+  }
+}

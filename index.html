@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jd1JIUpruafTBiWK+MFfbm7VMJEyA4mf+iLnZ1MZKnM='; style-src 'unsafe-inline'; connect-src https://mainnet1.neo.coz.io https://testnet1.neo.coz.io; base-uri 'none'; form-action 'none'">
+  <title>Neo N3 · RPC endpoint settings</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #142a39; background: #f5f8fc; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif }
+    main { max-width: 1010px; padding: 48px 45px; margin: auto }
+    header, .toolbar, .brand, .compare { display: flex; align-items: center }
+    header { justify-content: space-between; gap: 18px; margin-bottom: 36px }
+    .brand { gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.3px }
+    .brand svg { color: #2457ce }
+    .badge { color: #415771; font-size: 12px; font-weight: 600; padding: 5px 10px; border: 1px solid #d5e0eb; border-radius: 20px }
+    h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 650; letter-spacing: -.045em; line-height: 1.12; margin: 0 0 12px }
+    .intro { font-size: 17px; margin: 0; max-width: 680px; color: #4a6179 }
+    .toolbar { justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 34px 0 15px }
+    .toolbar h2 { font-size: 17px; letter-spacing: -.02em; margin: 0 }
+    .compare { font-size: 14px; gap: 10px; color: #455c73 }
+    .compare select { color: #142a39; font: inherit; background: white; border: 1px solid #c9d6e5; border-radius: 8px; padding: 7px 10px; cursor: pointer }
+    .compare select:focus-visible { outline: 3px solid #4779ec; outline-offset: 3px }
+    .rows { display: grid; gap: 13px; grid-template-columns: minmax(0, 1fr) }
+    .note { padding: 16px 20px; margin: 20px 0; background: #e8efff; border-left: 3px solid #3362dc; border-radius: 0 8px 8px 0; color: #253f77; font-size: 15px }
+    .note strong { color: #153675 }
+    footer { display: flex; justify-content: space-between; gap: 15px; margin-top: 21px; color: #55687e; font-size: 13px }
+    footer p { margin: 0; max-width: 640px }
+    footer code { color: #163d94 }
+    footer span { white-space: nowrap }
+    @media (max-width: 720px) {
+      main { padding: 24px 16px }
+      header { margin-bottom: 26px; gap: 8px }
+      .brand { font-size: 14px }
+      .badge { padding: 4px 7px; font-size: 11px }
+      .toolbar { margin-top: 25px }
+      .intro { font-size: 16px }
+      .note { padding: 12px 14px; font-size: 14px }
+      footer { flex-direction: column }
+    }
+    /* SPDX-License-Identifier: Apache-2.0 */
+.n3-card {
+  --n3-ink: #142a39;
+  --n3-text: #52647a;
+  --n3-link: #2457ce;
+  --n3-line: #dce5ed;
+  color: var(--n3-ink);
+  background: #fff;
+  border: 1px solid var(--n3-line);
+  border-radius: 14px;
+  font: normal 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 2px 3px #1a3b6106;
+  text-align: left;
+  min-width: 0;
+  container-type: inline-size;
+}
+.n3-card * { box-sizing: border-box }
+.n3-card [hidden], .n3-card summary::-webkit-details-marker { display: none }
+.n3-card summary { list-style: none; cursor: pointer }
+.n3-card :is(summary, button):focus-visible {
+  outline: 3px solid #4779ec;
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+.n3-card > summary {
+  display: grid;
+  padding: 21px 24px;
+  grid-template-columns: auto minmax(0, 1fr) max-content auto;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+}
+.n3-card .n3-domain { font-size: 17px; overflow-wrap: anywhere }
+.n3-card .n3-network {
+  padding: 4px 10px;
+  color: #204fbf;
+  background: #edf2ff;
+  font-size: 13px;
+  min-width: 74px;
+  text-align: center;
+  border-radius: 6px;
+}
+.n3-card .n3-state { display: flex; align-items: center; gap: 7px; color: var(--n3-text); font-size: 14px }
+.n3-card .n3-state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+.n3-card .n3-state[data-tone=on] { color: #147251 }
+.n3-card .n3-state[data-tone=warn] { color: #995100 }
+.n3-card .n3-arrow {
+  width: 10px;
+  height: 10px;
+  border-right: 1.8px solid var(--n3-text);
+  border-bottom: 1.8px solid var(--n3-text);
+  transform: rotate(45deg);
+  margin: 0 4px 5px 8px;
+}
+.n3-card[open] .n3-arrow { transform: rotate(-135deg); margin-bottom: -4px }
+.n3-card .n3-inner { padding: 0 24px 20px; display: flex; flex-direction: column }
+.n3-card .n3-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 15px;
+}
+.n3-card .n3-source { color: var(--n3-text); font-size: 13px; margin-right: auto }
+.n3-card button {
+  background: white;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--n3-line);
+  color: var(--n3-link);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.n3-card button:hover, .n3-card button:focus-visible { background: #eef4ff }
+.n3-card button:disabled { opacity: .7; cursor: wait }
+.n3-card .n3-status, .n3-card .n3-warning { padding: 10px 12px; margin: 0 0 12px; border-radius: 8px }
+.n3-card .n3-status { background: #edf2ff; color: #203d8c; font-size: 14px }
+.n3-card .n3-warning { background: #fff3da; color: #774100 }
+.n3-card .n3-status:empty { display: none }
+.n3-card dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px }
+.n3-card dt { color: var(--n3-text); font-size: 13px; margin-bottom: 5px }
+.n3-card dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric: tabular-nums }
+.n3-card .n3-primary { padding: 19px 0; border-top: 1px solid var(--n3-line) }
+.n3-card .n3-primary dd { font-size: 19px; line-height: 1.35; letter-spacing: -.3px }
+.n3-card .n3-primary > :last-child dd { font: 600 15px/1.7 ui-monospace, monospace }
+.n3-card dd.n3-absent { color: var(--n3-text); font: inherit; font-size: 14px }
+.n3-card .n3-more { border-block: 1px solid var(--n3-line) }
+.n3-card .n3-more summary { padding: 12px 0; color: var(--n3-link); font-size: 14px; font-weight: 600 }
+.n3-card .n3-more summary::before { display: inline-block; content: '+'; width: 22px; font-size: 16px }
+.n3-card .n3-more[open] summary::before { content: '−' }
+.n3-card .n3-additional { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 7px 0 16px }
+.n3-card h4 { font-size: 14px; margin: 0 0 8px }
+.n3-card .n3-forks { margin: 0 0 15px; padding: 0; font-size: 13px; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 30px }
+.n3-card .n3-forks li { display: flex; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; padding: 6px 0; border-top: 1px solid #e8edf2 }
+.n3-card .n3-forks span { color: var(--n3-text); font-variant-numeric: tabular-nums }
+@container (max-width: 690px) {
+  .n3-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .n3-card > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 17px }
+  .n3-card .n3-network { width: fit-content; min-width: 68px; padding: 3px 8px }
+  .n3-card .n3-domain { grid-row: 2; grid-column: 1; font-size: 16px }
+  .n3-card .n3-state { grid-row: 3; grid-column: 1 / -1; font-size: 13px }
+  .n3-card .n3-arrow { grid-column: 2; grid-row: 2 }
+  .n3-card .n3-inner { padding: 0 17px 17px }
+  .n3-card .n3-primary dd { font-size: 17px }
+  .n3-card .n3-forks { grid-template-columns: minmax(0, 1fr) }
+}
+@container (max-width: 360px) {
+  .n3-card .n3-primary > :last-child { grid-column: 1 / -1 }
+  .n3-card .n3-source { flex-basis: 100% }
+}
+
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <rect x="1" y="1" width="28" height="28" rx="8" fill="currentColor"/>
+          <path d="M6 17h4l3-9 4 14 3-9 1 4h3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Neo N3 tools
+      </div>
+      <span class="badge">Read only · No wallet</span>
+    </header>
+    <h1>RPC endpoint settings</h1>
+    <p class="intro">Check the network and session support before connecting your client. Expand a node to see the limits it reports.</p>
+    <div class="toolbar">
+      <h2>Public COZ nodes</h2>
+      <label class="compare">Expected network
+        <select id="expected">
+          <option value="">As listed</option>
+          <option value="860833102">MainNet</option>
+          <option value="894710606">TestNet</option>
+        </select>
+      </label>
+    </div>
+    <div class="rows"><div id="main"></div><div id="test"></div></div>
+    <aside class="note"><strong>Why check both settings?</strong> In the two recordings, both nodes report a limit of 100 iterator results per call. Only the MainNet node reports sessions enabled.</aside>
+    <footer>
+      <p>Opens offline. <b>Read live</b> sends one <code>getversion</code> call to that node. Your browser shares its network address. A node’s own report cannot verify its identity or uptime.</p>
+      <span>Independent · No Boss Lab</span>
+    </footer>
+    <noscript>Enable JavaScript to view the bundled recordings.</noscript>
+  </main>
+  <script type="module">// SPDX-License-Identifier: Apache-2.0
+// One public, read-only Neo N3 RPC method. No wallet, redirects or background polling.
+const MAX_BYTES = 64 * 1024
+const uint = (value, max = Number.MAX_SAFE_INTEGER) =>
+  Number.isSafeInteger(value) && value >= 0 && value <= max ? value : null
+const text = (value, max) => typeof value === 'string' && value.trim()
+  ? value.trim().replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, max)
+  : null
+
+export function approvedOrigin(value, allowedOrigins) {
+  let url
+  try { url = new URL(value) } catch { throw new Error('Invalid RPC address.') }
+  if (url.protocol !== 'https:' || url.username || url.password ||
+      url.pathname !== '/' || url.search || url.hash ||
+      !allowedOrigins.includes(url.origin)) {
+    throw new Error('Select an approved public HTTPS origin.')
+  }
+  return url.origin
+}
+
+export function readVersion(reply) {
+  if (reply?.jsonrpc !== '2.0' || reply.id !== 1) throw new Error('Unexpected JSON-RPC response.')
+  if (reply.error != null) {
+    const code = Number.isSafeInteger(reply.error.code) ? ' (' + reply.error.code + ')' : ''
+    throw new Error('RPC rejected getversion' + code + '.')
+  }
+  const value = reply.result
+  const p = value?.protocol
+  const magic = uint(p?.network, 0xffffffff)
+  if (magic === null) throw new Error('Network magic missing or invalid.')
+  const rpc = value.rpc
+  return {
+    client: text(value.useragent, 96),
+    network: magic,
+    session: typeof rpc?.sessionenabled === 'boolean' ? rpc.sessionenabled : null,
+    limit: uint(rpc?.maxiteratorresultitems),
+    tcp: uint(value.tcpport, 65535),
+    ws: uint(value.wsport, 65535),
+    ms: uint(p.msperblock),
+    validators: uint(p.validatorscount),
+    transactions: uint(p.maxtransactionsperblock),
+    pool: uint(p.memorypoolmaxtransactions),
+    address: uint(p.addressversion, 255),
+    trace: uint(p.maxtraceableblocks),
+    validity: uint(p.maxvaliduntilblockincrement),
+    forks: (Array.isArray(p.hardforks) ? p.hardforks.slice(0, 64) : [])
+      .map(h => ({ name: text(h?.name, 48), height: uint(h?.blockheight) }))
+      .filter(h => h.name && h.height !== null),
+  }
+}
+
+async function bodyJSON(response) {
+  if (!response.ok) throw new Error('HTTP ' + response.status + ' from the RPC endpoint.')
+  const limitError = new Error('Response exceeds 64 KiB.')
+  if (Number(response.headers.get('content-length')) > MAX_BYTES) throw limitError
+  if (!response.body) throw new Error('Empty RPC response.')
+  const reader = response.body.getReader()
+  const decode = new TextDecoder()
+  let bytes = 0
+  let body = ''
+  try {
+    for (;;) {
+      const part = await reader.read()
+      if (part.done) break
+      bytes += part.value.byteLength
+      if (bytes > MAX_BYTES) {
+        await reader.cancel()
+        throw limitError
+      }
+      body += decode.decode(part.value, { stream: true })
+    }
+  } finally { reader.releaseLock() }
+  try { return JSON.parse(body + decode.decode()) }
+  catch { throw new Error('Malformed JSON response.') }
+}
+
+export async function fetchVersion(endpoint, allowedOrigins, signal, request = fetch) {
+  const origin = approvedOrigin(endpoint, allowedOrigins)
+  const response = await request(origin + '/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getversion', params: [] }),
+    credentials: 'omit',
+    cache: 'no-store',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+    signal,
+  })
+  return readVersion(await bodyJSON(response))
+}
+
+// SPDX-License-Identifier: Apache-2.0
+
+const number = new Intl.NumberFormat('en-US')
+const count = n => n == null ? null : number.format(n)
+const networkNames = new Map([[860833102, 'MainNet'], [894710606, 'TestNet']])
+
+function fields(container, rows) {
+  container.replaceChildren()
+  for (const [label, value] of rows) {
+    const field = document.createElement('div')
+    const dt = document.createElement('dt')
+    const dd = document.createElement('dd')
+    dt.textContent = label
+    dd.textContent = value ?? 'Unreported'
+    if (value == null) dd.className = 'n3-absent'
+    field.append(dt, dd)
+    container.append(field)
+  }
+}
+
+export function mountPanel(host, options) {
+  const { endpoint, allowedOrigins, network, recording, recordedAt, expanded = false } = options
+  const allowed = [...allowedOrigins]
+  const origin = approvedOrigin(endpoint, allowed)
+  let expected = network
+  const snapshot = recording ? readVersion(recording) : null
+  let data = snapshot
+  let when = ''
+  let active = null
+  let disposed = false
+  let timer
+  const card = document.createElement('details')
+  card.className = 'n3-card'
+  // Only constant markup goes through the HTML parser. RPC values use textContent.
+  card.innerHTML = [
+    '<summary><span class="n3-network"></span><span class="n3-domain"></span>',
+    '<span class="n3-state"></span><span aria-hidden="true" class="n3-arrow"></span></summary>',
+    '<div class="n3-inner">',
+    '<p role="status" class="n3-status"></p><p class="n3-warning"></p>',
+    '<section class="n3-data"><dl class="n3-primary"></dl>',
+    '<details class="n3-more"><summary>Protocol and ports</summary>',
+    '<dl class="n3-additional"></dl><h4>Reported hard forks</h4>',
+    '<ol class="n3-forks"></ol></details></section>',
+    '<div class="n3-actions"><span class="n3-source"></span>',
+    '<button type="button" class="n3-restore">Use recording</button>',
+    '<button type="button" class="n3-refresh">Read live</button></div></div>',
+  ].join('')
+  const el = key => card.querySelector('.n3-' + key)
+  const status = el('status')
+  const refresh = el('refresh')
+  const restore = el('restore')
+  const state = el('state')
+  el('domain').textContent = new URL(origin).host
+  refresh.setAttribute('aria-label', 'Read live settings from ' + new URL(origin).host)
+
+  function paint() {
+    const busy = active !== null
+    const mismatch = !!data && expected != null && data.network !== expected
+    const session = data?.session === true ? 'On' : data?.session === false ? 'Off' : null
+    el('network').textContent = networkNames.get(network) || 'Neo N3'
+    el('source').textContent = !data ? 'No data yet'
+      : data === snapshot ? 'Recorded · ' + (recordedAt || 'sample') : 'Live read · ' + when
+    refresh.disabled = busy
+    refresh.textContent = busy ? 'Reading…' : 'Read live'
+    restore.hidden = !snapshot || data === snapshot || busy
+    state.textContent = mismatch ? 'Network mismatch' : busy ? 'Reading…'
+      : !data ? 'View settings' : session ? 'Sessions ' + session.toLowerCase() : 'Sessions unknown'
+    state.dataset.tone = mismatch ? 'warn' : session === 'On' ? 'on' : 'quiet'
+    card.setAttribute('aria-busy', String(busy))
+    el('warning').hidden = !mismatch
+    el('warning').textContent = mismatch
+      ? 'Expected ' + (networkNames.get(expected) || 'network') + ' (' + expected +
+        '). This node reports ' + data.network + '. Check the endpoint before use.' : ''
+    el('data').hidden = !data
+    if (!data) return
+    fields(el('primary'), [
+      ['RPC sessions', session],
+      ['Iterator limit', count(data.limit)],
+      ['Network magic', data.network],
+      ['Client', data.client],
+    ])
+    fields(el('additional'), [
+      ['Block time', data.ms == null ? null : count(data.ms) + ' ms'],
+      ['Validators', count(data.validators)],
+      ['Transactions / block', count(data.transactions)],
+      ['Mempool capacity', count(data.pool)],
+      ['P2P TCP port', data.tcp],
+      ['P2P WebSocket port', data.ws],
+      ['Address version', data.address],
+      ['Traceable blocks', count(data.trace)],
+      ['ValidUntilBlock increment', count(data.validity)],
+    ])
+    const forks = el('forks')
+    forks.replaceChildren()
+    for (const fork of data.forks) {
+      const row = document.createElement('li')
+      const height = document.createElement('span')
+      height.textContent = count(fork.height)
+      row.append(fork.name, height)
+      forks.append(row)
+    }
+    card.querySelector('h4').hidden = !data.forks.length
+  }
+
+  function cancel() {
+    clearTimeout(timer)
+    const previous = active
+    active = null
+    previous?.abort()
+  }
+
+  async function load() {
+    if (disposed || active) return
+    const controller = new AbortController()
+    active = controller
+    timer = setTimeout(() => controller.abort(), 8000)
+    status.textContent = ''
+    paint()
+    try {
+      const reply = await fetchVersion(origin, allowed, controller.signal)
+      if (active !== controller) return
+      data = reply
+      when = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
+      status.textContent = 'Settings updated.'
+    } catch (error) {
+      if (active !== controller) return
+      const why = controller.signal.aborted ? 'Request timed out.'
+        : error instanceof TypeError ? 'The browser could not reach the endpoint. Check CORS or connectivity.'
+        : error.message
+      status.textContent = why + (data ? ' Showing the previous result.' : ' Try again.')
+    } finally {
+      if (active === controller) {
+        clearTimeout(timer)
+        active = null
+        paint()
+      }
+    }
+  }
+
+  card.addEventListener('toggle', event => {
+    if (disposed || event.target !== card) return
+    if (!card.open) {
+      cancel()
+      paint()
+    } else if (!data) {
+      load()
+    }
+  })
+  refresh.addEventListener('click', load)
+  restore.addEventListener('click', () => {
+    cancel()
+    data = snapshot
+    status.textContent = ''
+    paint()
+  })
+  host.replaceChildren(card)
+  paint()
+  card.open = Boolean(expanded)
+  return {
+    setExpected(value) {
+      expected = value ?? network
+      paint()
+    },
+    destroy() {
+      disposed = true
+      cancel()
+      card.remove()
+    },
+  }
+}
+
+const origins = ['https://mainnet1.neo.coz.io', 'https://testnet1.neo.coz.io']
+const recordedAt = '26 Dec 2026 · 12:20 UTC'
+const panels = [
+  mountPanel(document.getElementById('main'), {
+    endpoint: origins[0], network: 860833102, allowedOrigins: origins,
+    expanded: true, recording: {"id":1,"jsonrpc":"2.0","result":{"tcpport":10333,"useragent":"/NEO-GO:0.125.0/","protocol":{"addressversion":53,"network":860833102,"msperblock":3000,"maxtraceableblocks":2102400,"maxvaliduntilblockincrement":5760,"maxtransactionsperblock":200,"memorypoolmaxtransactions":50000,"validatorscount":7,"initialgasdistribution":5200000000000000,"hardforks":[{"name":"Aspidochelone","blockheight":1730000},{"name":"Basilisk","blockheight":4120000},{"name":"Cockatrice","blockheight":5450000},{"name":"Domovoi","blockheight":5570000},{"name":"Echidna","blockheight":7300000},{"name":"Faun","blockheight":8800000},{"name":"Gorgon","blockheight":12020000},{"name":"Huyao","blockheight":15990000}]},"rpc":{"maxiteratorresultitems":100,"sessionenabled":true}}}, recordedAt,
+  }),
+  mountPanel(document.getElementById('test'), {
+    endpoint: origins[1], network: 894710606, allowedOrigins: origins,
+    recording: {"id":1,"jsonrpc":"2.0","result":{"tcpport":20333,"useragent":"/NEO-GO:0.124.0/","protocol":{"addressversion":53,"network":894710606,"msperblock":3000,"maxtraceableblocks":2102400,"maxvaliduntilblockincrement":5760,"maxtransactionsperblock":5000,"memorypoolmaxtransactions":50000,"validatorscount":7,"initialgasdistribution":5200000000000000,"hardforks":[{"name":"Aspidochelone","blockheight":210000},{"name":"Basilisk","blockheight":2680000},{"name":"Cockatrice","blockheight":3967000},{"name":"Domovoi","blockheight":4144000},{"name":"Echidna","blockheight":5870000},{"name":"Faun","blockheight":12960000},{"name":"Gorgon","blockheight":17960000},{"name":"Huyao","blockheight":21560000}]},"rpc":{"maxiteratorresultitems":100,"sessionenabled":false}}}, recordedAt,
+  }),
+]
+document.getElementById('expected').addEventListener('change', event => {
+  const magic = event.currentTarget.value
+  for (const panel of panels) panel.setExpected(magic === '' ? null : Number(magic))
+})
+</script>
+</body>
+</html>

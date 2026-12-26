@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<title>RPC settings browser tests</title>
+<h1>Panel tests</h1>
+<p>All network calls are simulated.</p>
+<pre id="result">Running…</pre>
+<div id="test"></div>
+<script type="module">
+import { mountPanel } from '../panel.mjs'
+const output = document.getElementById('result')
+const container = document.getElementById('test')
+const original = window.fetch
+const endpoint = 'https://example.org'
+const options = { endpoint, network: 1, allowedOrigins: [endpoint] }
+const value = {
+  jsonrpc: '2.0', id: 1,
+  result: { useragent: '<b>literal</b>', protocol: { network: 1 }, rpc: { sessionenabled: false } },
+}
+const deferred = []
+const messages = []
+window.fetch = (url, opts) => new Promise(resolve => deferred.push({ resolve, signal: opts.signal }))
+function check(condition, title) {
+  if (!condition) throw new Error(title)
+  messages.push('PASS ' + title)
+}
+async function until(test) {
+  const end = performance.now() + 2000
+  while (!test()) {
+    if (performance.now() > end) throw new Error('timeout after ' + messages.length + ' checks')
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+}
+try {
+  const panel = mountPanel(container, options)
+  const get = selector => container.querySelector(selector)
+  const card = get('details')
+  check(deferred.length === 0, 'collapsed panel stays offline')
+  card.open = true
+  await until(() => deferred.length === 1)
+  check(get('button.n3-refresh').disabled, 'loading disables duplicate reads')
+  card.open = false
+  await until(() => deferred[0].signal.aborted)
+  check(deferred[0].signal.aborted, 'collapse cancels pending read')
+  card.open = true
+  await until(() => deferred.length === 2)
+  deferred[1].resolve(Response.json(value))
+  await until(() => get('.n3-state').textContent === 'Sessions off')
+  check(get('.n3-data').textContent.includes('<b>literal</b>') && !get('b'), 'RPC strings stay text')
+  check(get('.n3-primary').textContent.includes('Unreported'), 'no made-up limits')
+  panel.setExpected(2)
+  check(!get('.n3-warning').hidden && get('.n3-state').textContent === 'Network mismatch', 'network warning visible')
+  panel.setExpected(null)
+  check(get('.n3-warning').hidden, 'restoring expectation clears warning')
+  deferred[0].resolve(Response.json({ ...value, result: { protocol: { network: 3 } } }))
+  await new Promise(resolve => setTimeout(resolve, 30))
+  check(get('.n3-warning').hidden, 'late response from cancelled request discarded')
+  get('.n3-refresh').click()
+  await until(() => deferred.length === 3)
+  deferred[2].resolve(new Response('', { status: 500 }))
+  await until(() => get('.n3-status').textContent.includes('HTTP 500'))
+  check(get('.n3-state').textContent === 'Sessions off', 'error keeps previous data visible')
+  get('.n3-refresh').click()
+  await until(() => deferred.length === 4)
+  panel.destroy()
+  check(deferred[3].signal.aborted && !container.firstChild, 'unmount cancels the last read')
+  output.dataset.status = 'ok'
+} catch (error) {
+  messages.push('FAIL ' + error.message)
+  output.dataset.status = 'failed'
+} finally {
+  window.fetch = original
+  output.textContent = messages.join('\n')
+}
+</script>
+</html>

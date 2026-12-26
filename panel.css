@@ -1,0 +1,112 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.n3-card {
+  --n3-ink: #142a39;
+  --n3-text: #52647a;
+  --n3-link: #2457ce;
+  --n3-line: #dce5ed;
+  color: var(--n3-ink);
+  background: #fff;
+  border: 1px solid var(--n3-line);
+  border-radius: 14px;
+  font: normal 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 2px 3px #1a3b6106;
+  text-align: left;
+  min-width: 0;
+  container-type: inline-size;
+}
+.n3-card * { box-sizing: border-box }
+.n3-card [hidden], .n3-card summary::-webkit-details-marker { display: none }
+.n3-card summary { list-style: none; cursor: pointer }
+.n3-card :is(summary, button):focus-visible {
+  outline: 3px solid #4779ec;
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+.n3-card > summary {
+  display: grid;
+  padding: 21px 24px;
+  grid-template-columns: auto minmax(0, 1fr) max-content auto;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+}
+.n3-card .n3-domain { font-size: 17px; overflow-wrap: anywhere }
+.n3-card .n3-network {
+  padding: 4px 10px;
+  color: #204fbf;
+  background: #edf2ff;
+  font-size: 13px;
+  min-width: 74px;
+  text-align: center;
+  border-radius: 6px;
+}
+.n3-card .n3-state { display: flex; align-items: center; gap: 7px; color: var(--n3-text); font-size: 14px }
+.n3-card .n3-state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+.n3-card .n3-state[data-tone=on] { color: #147251 }
+.n3-card .n3-state[data-tone=warn] { color: #995100 }
+.n3-card .n3-arrow {
+  width: 10px;
+  height: 10px;
+  border-right: 1.8px solid var(--n3-text);
+  border-bottom: 1.8px solid var(--n3-text);
+  transform: rotate(45deg);
+  margin: 0 4px 5px 8px;
+}
+.n3-card[open] .n3-arrow { transform: rotate(-135deg); margin-bottom: -4px }
+.n3-card .n3-inner { padding: 0 24px 20px; display: flex; flex-direction: column }
+.n3-card .n3-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 15px;
+}
+.n3-card .n3-source { color: var(--n3-text); font-size: 13px; margin-right: auto }
+.n3-card button {
+  background: white;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--n3-line);
+  color: var(--n3-link);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.n3-card button:hover, .n3-card button:focus-visible { background: #eef4ff }
+.n3-card button:disabled { opacity: .7; cursor: wait }
+.n3-card .n3-status, .n3-card .n3-warning { padding: 10px 12px; margin: 0 0 12px; border-radius: 8px }
+.n3-card .n3-status { background: #edf2ff; color: #203d8c; font-size: 14px }
+.n3-card .n3-warning { background: #fff3da; color: #774100 }
+.n3-card .n3-status:empty { display: none }
+.n3-card dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px }
+.n3-card dt { color: var(--n3-text); font-size: 13px; margin-bottom: 5px }
+.n3-card dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric: tabular-nums }
+.n3-card .n3-primary { padding: 19px 0; border-top: 1px solid var(--n3-line) }
+.n3-card .n3-primary dd { font-size: 19px; line-height: 1.35; letter-spacing: -.3px }
+.n3-card .n3-primary > :last-child dd { font: 600 15px/1.7 ui-monospace, monospace }
+.n3-card dd.n3-absent { color: var(--n3-text); font: inherit; font-size: 14px }
+.n3-card .n3-more { border-block: 1px solid var(--n3-line) }
+.n3-card .n3-more summary { padding: 12px 0; color: var(--n3-link); font-size: 14px; font-weight: 600 }
+.n3-card .n3-more summary::before { display: inline-block; content: '+'; width: 22px; font-size: 16px }
+.n3-card .n3-more[open] summary::before { content: '−' }
+.n3-card .n3-additional { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 7px 0 16px }
+.n3-card h4 { font-size: 14px; margin: 0 0 8px }
+.n3-card .n3-forks { margin: 0 0 15px; padding: 0; font-size: 13px; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 30px }
+.n3-card .n3-forks li { display: flex; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; padding: 6px 0; border-top: 1px solid #e8edf2 }
+.n3-card .n3-forks span { color: var(--n3-text); font-variant-numeric: tabular-nums }
+@container (max-width: 690px) {
+  .n3-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .n3-card > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 17px }
+  .n3-card .n3-network { width: fit-content; min-width: 68px; padding: 3px 8px }
+  .n3-card .n3-domain { grid-row: 2; grid-column: 1; font-size: 16px }
+  .n3-card .n3-state { grid-row: 3; grid-column: 1 / -1; font-size: 13px }
+  .n3-card .n3-arrow { grid-column: 2; grid-row: 2 }
+  .n3-card .n3-inner { padding: 0 17px 17px }
+  .n3-card .n3-primary dd { font-size: 17px }
+  .n3-card .n3-forks { grid-template-columns: minmax(0, 1fr) }
+}
+@container (max-width: 360px) {
+  .n3-card .n3-primary > :last-child { grid-column: 1 / -1 }
+  .n3-card .n3-source { flex-basis: 100% }
+}
